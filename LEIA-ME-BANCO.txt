@@ -12,7 +12,7 @@ create policy "dono" on user_data for all using (auth.uid()=id) with check (auth
 5) Abra o index.html no Bloco de Notas, procure por  window.INV_DB={url:'',key:''}  e cole entre as aspas
    (agora essa linha fica no arquivo js/config.js). Ou me mande os dois valores no chat que eu preencho para você
    (a chave anon é pública por natureza).
-6) Publique de novo na Netlify.
+6) Envie os arquivos de novo para o GitHub (veja LEIA-ME-GITHUB.txt, passo 9).
 
 CONFIRA A SEGURANÇA (importante):
 - Supabase > Table Editor > user_data: deve aparecer "RLS enabled". Se aparecer "RLS disabled", rode de novo o

@@ -1,0 +1,136 @@
+COMO COLOCAR O INVESTMENT NO AR NO GITHUB (GitHub Pages) - passo a passo para quem nunca fez
+
+O que mudou: antes o site ficava na Netlify. Agora ele fica no GitHub (de graça).
+O GitHub só guarda e mostra o site (páginas, imagens, programação). Ele NÃO executa
+programas de servidor. Por isso as 3 "funções" que ficavam na Netlify (IA, cotações e
+excluir conta) agora ficam no Supabase, que você já usa. Elas estão na pasta supabase/functions.
+
+O site continua funcionando sem essas funções (login, lançamentos, metas, extrato etc.).
+As funções só são necessárias para: IA do Claude, excluir conta por completo e cotações de ações.
+Você pode publicar o site primeiro (PARTE A) e fazer a PARTE B depois.
+
+======================================================================
+PARTE A - PUBLICAR O SITE
+======================================================================
+
+1) Crie uma conta no GitHub
+   - Entre em https://github.com e clique em "Sign up". Confirme o e-mail.
+
+2) Crie o "repositório" (é a pasta do seu site na internet)
+   - Clique no "+" no canto de cima e em "New repository".
+   - Repository name: escolha um nome simples, sem espaços (ex.: investment).
+   - Marque "Public" (o GitHub Pages grátis exige que seja público).
+   - Clique em "Create repository".
+   DICA: se você quiser o endereço curto https://SEU-USUARIO.github.io (sem /investment no
+   final), o nome do repositório tem que ser exatamente  SEU-USUARIO.github.io
+
+3) Instale o GitHub Desktop (é o jeito mais fácil, pois o site tem mais de 100 arquivos
+   e o envio pelo navegador aceita no máximo 100 por vez)
+   - Baixe em https://desktop.github.com e instale.
+   - Abra e entre com a sua conta do GitHub (File > Options > Accounts, se pedir).
+
+4) Baixe o repositório vazio para o computador
+   - No GitHub Desktop: File > Clone repository > aba "GitHub.com" > escolha o seu repositório > Clone.
+   - Anote a pasta onde ele foi salvo (aparece em "Local path"). Ex.: C:\Users\Voce\Documents\GitHub\investment
+
+5) Copie o site para dentro dessa pasta
+   - Extraia este ZIP. Entre na pasta extraída.
+   - Selecione TUDO que está dentro dela (Ctrl+A) e copie (Ctrl+C).
+   - Cole (Ctrl+V) dentro da pasta do repositório do passo 4.
+   - Importante: cole o CONTEÚDO (index.html, css, js, assets...), não a pasta que contém tudo.
+     O index.html precisa ficar direto dentro da pasta do repositório.
+   - O arquivo .nojekyll (começa com ponto, pode estar escondido) tem que ir junto: ele faz
+     o GitHub mostrar a pasta .well-known e as pastas de vendor corretamente.
+
+6) Envie para o GitHub
+   - Volte ao GitHub Desktop: ele lista todos os arquivos novos.
+   - Embaixo à esquerda, no campo "Summary", escreva: primeira versão
+   - Clique em "Commit to main".
+   - Clique em "Push origin" (botão azul em cima).
+
+7) Ligue o GitHub Pages
+   - No site do GitHub, abra o seu repositório > Settings (engrenagem) > Pages (menu da esquerda).
+   - Em "Build and deployment" > "Source": escolha "Deploy from a branch".
+   - Em "Branch": escolha  main  e a pasta  / (root)  e clique em Save.
+   - Espere 1 a 3 minutos e atualize a página. Vai aparecer: "Your site is live at https://SEU-USUARIO.github.io/investment/"
+   - Esse é o endereço do seu site. Abra e teste.
+
+8) Avise o Supabase do novo endereço (senão "Esqueci minha senha" e "Entrar com Google" quebram)
+   - Supabase > Authentication > URL Configuration.
+   - Site URL: cole o endereço do passo 7 (com a barra / no final).
+   - Em "Redirect URLs" adicione o mesmo endereço.
+
+9) Para atualizar o site depois
+   - Troque os arquivos na pasta do repositório > GitHub Desktop > Summary > "Commit to main" > "Push origin".
+   - Espere 1 a 2 minutos. Se o site parecer antigo, aperte Ctrl+F5 (ou feche e abra o app).
+
+10) Prévia bonita do link (WhatsApp etc.) - opcional
+   - Abra index.html no Bloco de Notas e troque todos os  https://SEU-USUARIO.github.io/SEU-REPOSITORIO/
+     pelo seu endereço real do passo 7 (com a barra no final). Depois faça o passo 9.
+
+======================================================================
+PARTE B - FUNÇÕES NO SUPABASE (IA, excluir conta, cotações) - faça uma vez só
+======================================================================
+Precisa do Node.js (https://nodejs.org, botão "LTS"). Os comandos abaixo são digitados no
+"Prompt de Comando" (aperte a tecla Windows, digite cmd, Enter), com a pasta do site aberta:
+digite  cd  seguido de um espaço, arraste a pasta do repositório para dentro da janela e aperte Enter.
+
+1) Entrar no Supabase pelo terminal:
+      npx supabase login
+   (abre o navegador; clique em autorizar)
+
+2) Ligar a pasta ao seu projeto (o código do projeto é  nqvzdtzozjgtwuhlywrv ):
+      npx supabase link --project-ref nqvzdtzozjgtwuhlywrv
+   (se pedir a senha do banco, é a que você criou ao criar o projeto)
+
+3) Guardar a chave da Anthropic em segredo (troque pela sua chave de verdade):
+      npx supabase secrets set ANTHROPIC_API_KEY=cole_sua_chave_aqui
+   Opcional, para liberar todas as ações da bolsa (token grátis em https://brapi.dev):
+      npx supabase secrets set BRAPI_TOKEN=cole_seu_token_aqui
+
+4) Publicar as 3 funções (uma linha para cada):
+      npx supabase functions deploy ai --no-verify-jwt
+      npx supabase functions deploy delete-account --no-verify-jwt
+      npx supabase functions deploy market --no-verify-jwt
+   O "--no-verify-jwt" é necessário porque o site usa a chave nova (sb_publishable_...).
+   Mesmo assim a IA e a exclusão de conta só funcionam para quem está logado: as próprias funções conferem o login.
+
+5) Teste: entre na sua conta no site, abra o assistente (botão ✦) e faça uma pergunta.
+
+Observações:
+- A chave "service_role" (para excluir conta) o Supabase já entrega sozinho para a função. Você não precisa copiar nada.
+- NUNCA coloque chave secreta dentro do index.html nem de qualquer arquivo do site: no GitHub o site é público.
+- Por usar a Anthropic, o uso da IA gera custo na sua conta da Anthropic. O limite é 20 perguntas por pessoa a cada 10 minutos.
+
+======================================================================
+FORMULÁRIO "FALE COM A EQUIPE" (a Netlify recebia as mensagens; o GitHub não)
+======================================================================
+1) Crie uma conta grátis em https://formspree.io e clique em "New form".
+2) Ele mostra um endereço parecido com  https://formspree.io/f/abcdwxyz
+3) Abra contato/index.html no Bloco de Notas e troque  SEU_ID_FORMSPREE  pelo final do endereço (ex.: abcdwxyz).
+4) Faça o passo 9 da PARTE A. As mensagens chegam no seu e-mail.
+
+======================================================================
+APLICATIVO ANDROID (APK) E TELA CHEIA
+======================================================================
+- O APK atual (downloads/investment.apk) abre o ENDEREÇO ANTIGO da Netlify. Se você desligar a
+  Netlify, ele deixa de funcionar. Para ter um APK que abra o endereço do GitHub, gere de novo
+  no PWABuilder (LEIA-ME-APK.txt) usando o novo endereço, e troque o downloads/investment.apk.
+- O assetlinks.json (tela cheia sem barra do navegador) só funciona se o site estiver na RAIZ do
+  endereço, ou seja, com o repositório chamado  SEU-USUARIO.github.io . Em endereço com /investment
+  no final, o app abre com a barra do navegador. Isso é limite do GitHub Pages.
+- O app nativo em Flutter (C:\investment_native) fala direto com o Supabase e não depende do endereço
+  do site. Se ele chama a IA pelo endereço antigo da Netlify (.../.netlify/functions/ai), troque por
+  https://nqvzdtzozjgtwuhlywrv.supabase.co/functions/v1/ai
+
+======================================================================
+PASTAS
+======================================================================
+index.html ........ a página
+css/ e js/ ........ estilo e programação
+assets/ ........... imagens
+sw.js e manifest .. deixam o site instalável e abrindo sem internet
+supabase/functions  ai, delete-account e market (rodam no Supabase, não no GitHub)
+downloads/ ........ investment.apk
+.well-known/ ...... assetlinks.json
+.nojekyll ......... arquivo vazio que o GitHub Pages precisa

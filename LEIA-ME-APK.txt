@@ -13,7 +13,7 @@ IMPORTANTE: o arquivo .apk precisa ser gerado uma vez (ele não vem pronto neste
 Enquanto ele não estiver publicado, o botão ensina a instalar pelo navegador (Chrome > Instalar aplicativo).
 
 GERAR O APK (uns 10 minutos, de graça, sem programar)
-1) Publique o site na Netlify normalmente e anote o endereço (ex.: https://seusite.netlify.app).
+1) Publique o site no GitHub Pages (LEIA-ME-GITHUB.txt) e anote o endereço (ex.: https://seusite.netlify.app).
 2) Abra https://www.pwabuilder.com e cole o endereço do site. Clique em "Start".
    O site já tem manifesto, ícones e modo offline, então deve aparecer tudo verde.
 3) Clique em "Package for stores" > "Android" e preencha:
@@ -31,7 +31,7 @@ GERAR O APK (uns 10 minutos, de graça, sem programar)
 5) Copie o .apk para a pasta  downloads/  deste projeto e renomeie para:  investment.apk
 6) Abra o assetlinks.json que veio no ZIP e COPIE o conteúdo para  .well-known/assetlinks.json
    (substitui o conteúdo atual). Isso faz o app abrir em tela cheia, sem barra do navegador.
-7) Arraste a pasta inteira para a Netlify de novo (Deploys). Pronto: o botão "Baixar aplicativo"
+7) Envie os arquivos para o GitHub de novo. Pronto: o botão "Baixar aplicativo"
    baixa o investment.apk.
 
 COMO INSTALAR NO CELULAR (o site mostra isso na tela depois do download)
