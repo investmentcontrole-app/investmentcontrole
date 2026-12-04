@@ -1,0 +1,90 @@
+COMO COLOCAR O INVESTMENT NO AR (Netlify)
+
+1) Extraia este ZIP no computador. Vai aparecer a pasta "investment-netlify".
+2) Entre em https://app.netlify.com/drop (faça login se pedir).
+3) Arraste a PASTA "investment-netlify" (a pasta inteira, não só o index.html) para a página.
+4) Em alguns segundos a Netlify mostra o link público do seu site. Pronto!
+
+O site já funciona assim: login, lançamentos, metas, alertas, cartão de crédito,
+categorias, indicadores de mercado e o assistente (modo local).
+Ele também pode ser instalado como aplicativo (Chrome/Edge: ícone de instalar na barra;
+iPhone: Compartilhar > Adicionar à Tela de Início).
+
+------------------------------------------------------------------
+O QUE MUDOU NESTA VERSÃO (e o que você precisa configurar)
+------------------------------------------------------------------
+Tudo abaixo já está no site. Os itens marcados com [CONFIGURAR] só funcionam por completo
+depois de você fazer um passo no painel da Netlify ou do Supabase.
+
+1) IA com Claude protegida por login
+   Só quem está logado usa a IA do site, então ninguém gasta a sua chave sem ter conta.
+   [CONFIGURAR] Netlify > Site configuration > Environment variables:
+   - ANTHROPIC_API_KEY  = sua chave da Anthropic
+   Depois publique de novo (arraste a pasta em Deploys).
+
+2) Esqueci minha senha
+   O link "Esqueci minha senha" envia um e-mail pelo Supabase.
+   [CONFIGURAR] Supabase > Authentication > URL Configuration:
+   - Site URL = o endereço do seu site na Netlify (ex.: https://seusite.netlify.app)
+   - Em "Redirect URLs", adicione o mesmo endereço.
+   Obs.: o envio de e-mail do plano grátis é limitado (poucos e-mails por hora).
+
+3) Excluir minha conta
+   Apaga os dados e o login. Para apagar também o login (e-mail), a Netlify precisa da chave secreta:
+   [CONFIGURAR] Netlify > Environment variables:
+   - SUPABASE_SERVICE_ROLE_KEY = chave "service_role" (ou "secret") do Supabase
+     (Supabase > Project Settings > API). NUNCA coloque essa chave dentro do index.html.
+   Sem ela, o botão apaga os dados da pessoa, mas o cadastro de e-mail continua existindo.
+
+4) Entrar com Google (opcional)
+   O botão só aparece sozinho quando o Google estiver ativado.
+   [CONFIGURAR] Supabase > Authentication > Sign In / Providers > Google (precisa de um
+   Client ID e Secret criados em console.cloud.google.com; o Supabase mostra o passo a passo
+   e o endereço de retorno para colar lá).
+
+5) Verificação em duas etapas (opcional para cada pessoa)
+   Em Configurações > Conta e segurança. Usa aplicativo autenticador (Google Authenticator etc.).
+   [CONFIGURAR] Supabase > Authentication > Multi-Factor: deixe "TOTP" ligado (costuma vir ligado).
+
+6) Indicadores e cotações (Investimentos > Mercado agora)
+   Selic, CDI, IPCA, dólar, euro e bitcoin funcionam sem cadastro.
+   Para ações e fundos (PETR4, VALE3, MXRF11...): só alguns códigos são liberados sem cadastro.
+   [CONFIGURAR] Crie um token grátis em https://brapi.dev e coloque na Netlify:
+   - BRAPI_TOKEN = seu token
+
+7) Link com prévia bonita (WhatsApp, redes sociais)
+   A imagem de prévia é assets/og.jpg. Depois que souber o endereço final do site, abra o index.html
+   e troque content="assets/og.jpg" por o endereço completo, ex.:
+   content="https://seusite.netlify.app/assets/og.jpg"
+
+8) Contato na Política de Privacidade
+   Para mostrar um e-mail de contato, abra js/config.js e adicione ao final:
+   window.INV_LEGAL={contato:'seuemail@exemplo.com'};
+   Os textos de Privacidade e Termos são um modelo; peça para um profissional revisar.
+
+
+9) Aplicativo Android (APK) e botão "Baixar aplicativo"
+   O botão já está no site (Configurações e tela de login). Para ele baixar o aplicativo, o arquivo
+   downloads/investment.apk precisa existir. Veja o passo a passo completo em LEIA-ME-APK.txt.
+   O app usa a mesma conta do site e fica sincronizado com ele.
+
+------------------------------------------------------------------
+PARA LIGAR A IA DO CLAUDE
+------------------------------------------------------------------
+a) No painel da Netlify, abra o seu site > Site configuration > Environment variables.
+b) Crie a variável ANTHROPIC_API_KEY e cole a sua chave da Anthropic.
+c) Arraste a pasta de novo em Deploys para publicar outra vez.
+d) Entre na sua conta, clique no botão ✦ e faça uma pergunta.
+Se o assistente responder só com o texto de ajuda, a função da IA não foi publicada
+nesse método (ou a sessão expirou: saia e entre de novo).
+
+------------------------------------------------------------------
+PASTAS DO SITE
+------------------------------------------------------------------
+index.html ........ a página
+css/ e js/ ........ estilo e programação (antes tudo ficava dentro do index.html)
+assets/ ........... imagens (logo, banner, Larissa, ícones do aplicativo)
+sw.js e manifest .. deixam o site instalável e abrindo sem internet
+netlify/functions . ai.js (IA), delete-account.js (excluir conta), market.js (cotações)
+downloads/ ........ coloque aqui o investment.apk (veja LEIA-ME-APK.txt)
+.well-known/ ...... assetlinks.json (faz o app abrir em tela cheia)

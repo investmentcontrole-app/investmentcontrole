@@ -1,0 +1,55 @@
+APLICATIVO ANDROID (APK) DO INVESTMENT
+
+COMO FUNCIONA
+O aplicativo é o próprio INVESTMENT empacotado como app Android. Por isso:
+- usa a MESMA conta e os MESMOS dados do site (tudo sincronizado pelo Supabase);
+- quando você atualizar o site, o app já abre atualizado (não precisa gerar outro APK);
+- funciona sem internet depois da primeira abertura (os arquivos ficam guardados no aparelho);
+- o ícone é a logo da INVESTMENT (assets/icon-512.png);
+- o site tem o botão "Baixar aplicativo" (Configurações e tela de login). No Android ele baixa o
+  APK e mostra o passo a passo de instalação.
+
+IMPORTANTE: o arquivo .apk precisa ser gerado uma vez (ele não vem pronto neste zip).
+Enquanto ele não estiver publicado, o botão ensina a instalar pelo navegador (Chrome > Instalar aplicativo).
+
+GERAR O APK (uns 10 minutos, de graça, sem programar)
+1) Publique o site na Netlify normalmente e anote o endereço (ex.: https://seusite.netlify.app).
+2) Abra https://www.pwabuilder.com e cole o endereço do site. Clique em "Start".
+   O site já tem manifesto, ícones e modo offline, então deve aparecer tudo verde.
+3) Clique em "Package for stores" > "Android" e preencha:
+   - Package ID: algo como  com.seunome.investment  (só letras minúsculas e pontos)
+   - App name: INVESTMENT
+   - Display mode: Standalone
+   - Status bar color e Splash color: #070d0b
+   - Signing key: escolha "New" (ele cria a chave para você).
+4) Clique em "Generate" e baixe o ZIP. Dentro dele há:
+   - um arquivo .apk assinado (o nome costuma ser app-release-signed.apk);
+   - assetlinks.json;
+   - a chave (.keystore) e a senha dela.
+   GUARDE a chave e a senha num lugar seguro (nuvem/pen drive): sem elas você não consegue
+   lançar atualizações do app com a mesma assinatura.
+5) Copie o .apk para a pasta  downloads/  deste projeto e renomeie para:  investment.apk
+6) Abra o assetlinks.json que veio no ZIP e COPIE o conteúdo para  .well-known/assetlinks.json
+   (substitui o conteúdo atual). Isso faz o app abrir em tela cheia, sem barra do navegador.
+7) Arraste a pasta inteira para a Netlify de novo (Deploys). Pronto: o botão "Baixar aplicativo"
+   baixa o investment.apk.
+
+COMO INSTALAR NO CELULAR (o site mostra isso na tela depois do download)
+1) Toque no arquivo baixado (notificação ou Arquivos > Downloads).
+2) Se o Android avisar sobre "apps desconhecidos", toque em Configurações e ative
+   "Permitir desta fonte". Volte e toque em Instalar.
+3) Abra o INVESTMENT e entre com a mesma conta do site.
+O Google Play Protect pode mostrar um aviso por o app não vir da Play Store. É normal para apps
+instalados por fora; toque em "Instalar mesmo assim".
+
+FUNCIONA EM QUAIS APARELHOS
+Android 5.0 ou mais novo, com o Chrome instalado e atualizado (celulares e tablets).
+iPhone/iPad não usam APK: no Safari, Compartilhar > Adicionar à Tela de Início.
+
+PROBLEMAS COMUNS
+- O app abre com uma barra de endereço no topo: o assetlinks.json (passo 6) não foi publicado
+  ou não é o do ZIP gerado. Confira em https://SEUSITE/.well-known/assetlinks.json
+- "Baixar aplicativo" só mostra o passo a passo do Chrome: o arquivo downloads/investment.apk
+  não foi publicado (confira o nome exato).
+- Abrir o app a primeira vez sem internet: o app precisa abrir ao menos uma vez online para
+  guardar os arquivos; depois disso abre offline.

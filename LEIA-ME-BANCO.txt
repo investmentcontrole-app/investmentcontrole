@@ -1,0 +1,23 @@
+BANCO DE DADOS PARA OS LOGINS (Supabase, grátis) - faça uma vez só
+
+1) Entre em https://supabase.com, crie uma conta e clique em "New project". Escolha um nome e uma senha qualquer e aguarde 2 minutos.
+2) No menu: Authentication > Sign In / Providers > Email. Desligue a opção "Confirm email" e salve.
+3) No menu: SQL Editor > New query. Cole o texto abaixo e clique em Run:
+
+create table user_data (id uuid primary key references auth.users on delete cascade, data jsonb, updated_at timestamptz default now());
+alter table user_data enable row level security;
+create policy "dono" on user_data for all using (auth.uid()=id) with check (auth.uid()=id);
+
+4) No menu: Project Settings > API. Copie o "Project URL" e a chave "anon public".
+5) Abra o index.html no Bloco de Notas, procure por  window.INV_DB={url:'',key:''}  e cole entre as aspas
+   (agora essa linha fica no arquivo js/config.js). Ou me mande os dois valores no chat que eu preencho para você
+   (a chave anon é pública por natureza).
+6) Publique de novo na Netlify.
+
+CONFIRA A SEGURANÇA (importante):
+- Supabase > Table Editor > user_data: deve aparecer "RLS enabled". Se aparecer "RLS disabled", rode de novo o
+  segundo e o terceiro comando do passo 3. Sem isso, os dados de uma conta poderiam ser lidos por outra.
+- Supabase > Authentication > Policies: deve existir a política "dono" na tabela user_data.
+
+Para ver quem criou conta: Supabase > Authentication > Users (lista os e-mails).
+As senhas ficam protegidas (criptografadas): nem você consegue ler. Isso é o correto e o mais seguro.
